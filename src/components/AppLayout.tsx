@@ -10,8 +10,10 @@ import { useToast } from './Toast';
 import { Avatar, IconButton, cx } from './ui';
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Home', icon: 'home' },
+  { to: '/', label: 'Dashboard', icon: 'home' },
   { to: '/tasks', label: 'My Tasks', icon: 'list' },
+  { to: '/planner', label: 'AI Planner', icon: 'sparkle' },
+  { to: '/schedule', label: 'My Schedule', icon: 'calendar' },
 ];
 
 function Logo({ className }: { className?: string }) {
@@ -26,7 +28,8 @@ function Logo({ className }: { className?: string }) {
 }
 
 function NotificationsBell() {
-  const { tasks, openEditor, status } = useTasksContext();
+  const { tasks, status } = useTasksContext();
+  const navigate = useNavigate();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -74,7 +77,7 @@ function NotificationsBell() {
                   <button
                     onClick={() => {
                       setOpen(false);
-                      openEditor({ task: t });
+                      navigate(`/tasks/${t.id}`);
                     }}
                     className="flex w-full items-start gap-3 rounded-2xl p-2 text-left hover:bg-mint/60"
                   >
@@ -109,7 +112,7 @@ export function AppLayout() {
         <Logo />
         <nav className="flex flex-col gap-1" aria-label="Main">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end className={({ isActive }) => cx('flex min-h-12 items-center gap-3 rounded-full px-4 font-bold transition', isActive ? 'bg-deep text-white' : 'text-mut hover:bg-mint hover:text-ink')}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cx('flex min-h-12 items-center gap-3 rounded-full px-4 font-bold transition', isActive ? 'bg-deep text-white' : 'text-mut hover:bg-mint hover:text-ink')}>
               <Icon name={n.icon} /> {n.label}
             </NavLink>
           ))}
@@ -133,7 +136,7 @@ export function AppLayout() {
             <p className="truncate font-extrabold leading-tight">{name}</p>
             <span className="mt-1 inline-block rounded-full bg-aqua px-2.5 py-0.5 text-xs font-bold text-deeper">Free account</span>
           </div>
-          <IconButton label="Calendar" onClick={() => navigate('/tasks')}>
+          <IconButton label="My Schedule" onClick={() => navigate('/schedule')}>
             <Icon name="calendar" />
           </IconButton>
           <NotificationsBell />
@@ -149,13 +152,13 @@ export function AppLayout() {
       {/* Mobile bottom nav */}
       <nav aria-label="Main" className="fixed inset-x-4 bottom-4 z-20 flex items-center justify-around rounded-full bg-surface p-2 shadow-lg ring-1 ring-line md:hidden">
         {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end className={({ isActive }) => cx('flex min-h-12 flex-1 flex-col items-center justify-center rounded-full text-xs font-bold', isActive ? 'text-deep' : 'text-mut')}>
-            <Icon name={n.icon} /> {n.label}
+          <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cx('flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[11px] font-bold', isActive ? 'text-deep' : 'text-mut')}>
+            <Icon name={n.icon} /> <span className="max-w-full truncate">{n.label.replace('My ', '')}</span>
           </NavLink>
         ))}
       </nav>
       {/* Floating add button */}
-      <button onClick={() => openEditor()} aria-label="New task" className="fixed bottom-24 right-5 z-20 grid size-16 place-items-center rounded-full bg-deep text-white shadow-xl transition hover:bg-deeper md:bottom-8 md:right-8">
+      <button onClick={() => openEditor()} aria-label="New task" className="fixed bottom-24 right-5 z-20 grid size-16 place-items-center rounded-full bg-deep text-white shadow-xl transition hover:bg-deeper md:hidden">
         <Icon name="plus" size={28} />
       </button>
     </div>

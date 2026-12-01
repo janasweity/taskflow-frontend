@@ -7,6 +7,9 @@ import { ProtectedRoute } from './context/ProtectedRoute';
 import { TasksProvider } from './context/TasksContext';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { HomePage } from './pages/HomePage';
+import { PlannerPage } from './pages/PlannerPage';
+import { SchedulePage } from './pages/SchedulePage';
+import { TaskDetailsPage } from './pages/TaskDetailsPage';
 import { TasksPage } from './pages/TasksPage';
 
 const FullPageSpinner = () => (
@@ -39,6 +42,9 @@ export default function App() {
       >
         <Route index element={<HomePage />} />
         <Route path="tasks" element={<TasksPage />} />
+        <Route path="tasks/:id" element={<TaskDetailsPage />} />
+        <Route path="planner" element={<PlannerPage />} />
+        <Route path="schedule" element={<SchedulePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

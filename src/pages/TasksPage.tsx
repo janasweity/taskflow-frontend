@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Button, Checkbox, EmptyState, ErrorState, IconButton, PriorityChip, ProgressBar, Skeleton, StatusChip, cx } from '../components/ui';
 import { useTasksContext } from '../context/TasksContext';
@@ -65,7 +66,7 @@ function Timeline({ day }: { day: Date }) {
             return (
               <li key={t.id} className="flex gap-3 sm:gap-5">
                 <time className="w-12 shrink-0 pt-4 text-sm font-bold tabular-nums text-white/70">{fmtTime(t.deadline!)}</time>
-                <button onClick={() => openEditor({ task: t })} className={cx('min-w-0 flex-1 rounded-3xl p-4 text-left transition', done ? 'bg-white/5' : 'bg-white/10 hover:bg-white/15')}>
+                <Link to={`/tasks/${t.id}`} className={cx('block min-w-0 flex-1 rounded-3xl p-4 text-left transition', done ? 'bg-white/5' : 'bg-white/10 hover:bg-white/15')}>
                   <div className="flex items-center justify-between gap-2">
                     <PriorityChip priority={t.priority} />
                     {isOverdue(t) && <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">Overdue</span>}
@@ -74,7 +75,7 @@ function Timeline({ day }: { day: Date }) {
                   <p className={cx('mt-2 text-lg font-extrabold text-white', done && 'line-through opacity-60')}>{t.title}</p>
                   <p className="text-sm text-white/65">{fmtMinutes(t.estimatedMinutes)}{node?.subtasks.length ? ` · ${node.subtasks.length} steps` : ''}</p>
                   {node && node.subtasks.length > 0 && <ProgressBar dark value={taskProgress(node)} className="mt-3" />}
-                </button>
+                </Link>
               </li>
             );
           })}
@@ -95,7 +96,7 @@ function TaskRow({ node }: { node: TaskNode }) {
         <div className="pt-0.5">
           <Checkbox checked={done} label={`Mark ${node.title} ${done ? 'not done' : 'done'}`} disabled={pendingIds.has(node.id)} onChange={(v) => void setStatus(node.id, v ? 'DONE' : 'TODO')} />
         </div>
-        <button onClick={() => openEditor({ task: node })} className="min-w-0 flex-1 text-left">
+        <Link to={`/tasks/${node.id}`} className="min-w-0 flex-1 text-left">
           <p className={cx('font-extrabold', done && 'text-mut line-through')}>{node.title}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-mut">
             <PriorityChip priority={node.priority} />
@@ -104,7 +105,7 @@ function TaskRow({ node }: { node: TaskNode }) {
             <span className="inline-flex items-center gap-1"><Icon name="clock" size={14} /> {fmtMinutes(node.estimatedMinutes)}</span>
           </div>
           {node.subtasks.length > 0 && <ProgressBar value={taskProgress(node)} className="mt-3 max-w-sm" />}
-        </button>
+        </Link>
         {node.subtasks.length > 0 && (
           <IconButton label={open ? 'Hide steps' : 'Show steps'} aria-expanded={open} onClick={() => setOpen((o) => !o)} className="size-10 border-0 bg-mint">
             <Icon name="chevron" size={18} className={cx('transition', open ? '-rotate-90' : 'rotate-90')} />
@@ -116,7 +117,7 @@ function TaskRow({ node }: { node: TaskNode }) {
           {node.subtasks.map((s) => (
             <li key={s.id} className="flex items-center gap-2.5">
               <Checkbox checked={s.status === 'DONE'} label={`Mark ${s.title} done`} disabled={pendingIds.has(s.id)} onChange={(v) => void setStatus(s.id, v ? 'DONE' : 'TODO')} />
-              <button onClick={() => openEditor({ task: s })} className={cx('text-left text-sm font-semibold hover:underline', s.status === 'DONE' && 'text-mut line-through')}>{s.title}</button>
+              <Link to={`/tasks/${s.id}`} className={cx('text-left text-sm font-semibold hover:underline', s.status === 'DONE' && 'text-mut line-through')}>{s.title}</Link>
             </li>
           ))}
           <li>
@@ -179,7 +180,7 @@ function AllTasks() {
 
 export function TasksPage() {
   const { tasks, status, error, isEmpty, reload, openEditor } = useTasksContext();
-  const [view, setView] = useState<View>('timeline');
+  const [view, setView] = useState<View>('all');
   const [day, setDay] = useState(() => startOfDay(new Date()));
 
   const counts = useMemo(() => {
@@ -205,9 +206,9 @@ export function TasksPage() {
       </div>
 
       <div role="tablist" aria-label="View" className="inline-grid grid-cols-2 gap-1 rounded-full bg-surface p-1">
-        {(['timeline', 'all'] as View[]).map((v) => (
+        {(['all', 'timeline'] as View[]).map((v) => (
           <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cx('min-h-10 rounded-full px-5 text-sm font-bold', view === v ? 'bg-deep text-white' : 'text-mut hover:bg-mint')}>
-            {v === 'timeline' ? 'Timeline' : 'All tasks'}
+            {v === 'timeline' ? 'By deadline' : 'All tasks'}
           </button>
         ))}
       </div>

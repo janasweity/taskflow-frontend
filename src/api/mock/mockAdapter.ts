@@ -136,48 +136,84 @@ export function createMockAdapter(opts: { seed?: boolean } = {}): ApiAdapter {
       async preview(req, signal) {
         await wait(signal);
         const u = requireUser();
-        const open = tasks
-          .filter((t) => t.userId === u.id && t.status !== 'DONE')
-          .filter((t) => !req.taskIds || req.taskIds.includes(t.id))
+        const mine = tasks.filter((t) => t.userId === u.id);
+        // Plan "leaf" work: subtasks, or main tasks without open subtasks (avoids double-counting).
+        const hasOpenSubs = new Set(mine.filter((t) => t.parentTaskId && t.status !== 'DONE').map((t) => t.parentTaskId));
+        const byId = new Map(mine.map((t) => [t.id, t]));
+        const open = mine
+          .filter((t) => t.status !== 'DONE' && !hasOpenSubs.has(t.id))
+          .filter((t) => !req.taskIds || req.taskIds.includes(t.id) || (t.parentTaskId && req.taskIds.includes(t.parentTaskId)))
+          .map((t) => {
+            const parent = t.parentTaskId ? byId.get(t.parentTaskId) : undefined;
+            return { t, deadline: t.deadline ?? parent?.deadline ?? null, priority: parent?.priority ?? t.priority, title: parent ? `${parent.title}: ${t.title}` : t.title };
+          })
           .sort(
             (a, b) =>
               (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999') ||
               PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority],
           );
-        let cursor = new Date(req.startDate ?? Date.now()).getTime();
-        let budget = req.availableMinutes ?? Infinity;
+
+        const perDay = Math.max(15, req.availableMinutes ?? 240); // UNVERIFIED semantics: minutes available per day
+        const DAY_START = 9, DAY_END = 21, GAP = 10;
+        const start = new Date(req.startDate ?? Date.now());
+        start.setSeconds(0, 0);
+        start.setMinutes(Math.ceil(start.getMinutes() / 5) * 5);
+        let day = new Date(start);
+        if (day.getHours() < DAY_START) day.setHours(DAY_START, 0);
+        if (day.getHours() >= DAY_END) { day.setDate(day.getDate() + 1); day.setHours(DAY_START, 0); }
+        let cursor = day.getTime();
+        let left = perDay;
+        let dayIndex = 0;
+        const firstDay = new Date(cursor).toDateString();
+        const nextDay = () => {
+          const d = new Date(cursor);
+          d.setDate(d.getDate() + 1);
+          d.setHours(DAY_START, 0, 0, 0);
+          cursor = d.getTime();
+          left = perDay;
+          dayIndex++;
+        };
+
         const items: PlanItem[] = [];
         const atRisk: string[] = [];
-        for (const t of open) {
-          const mins = t.estimatedMinutes ?? 30;
-          if (mins > budget) {
-            atRisk.push(t.id);
-            continue;
-          }
-          const start = new Date(cursor);
-          const end = new Date(cursor + mins * 60_000);
-          const late = t.deadline ? end.toISOString() > t.deadline : false;
-          if (late) atRisk.push(t.id);
+        for (const o of open) {
+          const mins = o.t.estimatedMinutes ?? 30;
+          let guard = 0;
+          while ((mins > left || new Date(cursor + mins * 60_000).getHours() >= DAY_END) && guard++ < 14) nextDay();
+          if (guard >= 14) { atRisk.push(o.t.id); continue; }
+          const s0 = new Date(cursor), e0 = new Date(cursor + mins * 60_000);
+          const late = !!o.deadline && e0.toISOString() > o.deadline;
+          const overdueAlready = !!o.deadline && o.deadline < start.toISOString();
+          if (late) atRisk.push(o.t.id);
+          const moved = s0.toDateString() !== firstDay;
+          const weekday = s0.toLocaleDateString('en-GB', { weekday: 'long' });
+          const due = o.deadline ? new Date(o.deadline).toLocaleDateString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+          let reason: string;
+          if (overdueAlready) reason = `Already overdue, so it goes first to limit the delay.`;
+          else if (late) reason = `Not enough free time before the deadline (${due}). Consider more time or a later deadline.`;
+          else if (moved) reason = `Today is full, so it moves to ${weekday}. Still finishes before ${due ?? 'any deadline'}.`;
+          else if (o.priority === 'HIGH') reason = `High priority${due ? ` and due ${due}` : ''}: scheduled early while your energy is fresh.`;
+          else reason = due ? `Due ${due}; placed in order of deadline.` : `No deadline, so it fills remaining free time.`;
           items.push({
-            taskId: t.id,
-            title: t.title,
-            scheduledStart: start.toISOString(),
-            scheduledEnd: end.toISOString(),
-            change: 'KEEP',
-            reason: t.deadline
-              ? `[mock] Ordered by deadline (${t.deadline.slice(0, 10)}) then ${t.priority} priority.`
-              : `[mock] No deadline; placed after dated tasks (${t.priority} priority).`,
+            taskId: o.t.id,
+            title: o.title,
+            scheduledStart: s0.toISOString(),
+            scheduledEnd: e0.toISOString(),
+            change: late || overdueAlready ? 'DEFER' : moved ? 'MOVE' : 'KEEP',
+            reason,
           });
-          cursor = end.getTime();
-          budget -= mins;
+          cursor = e0.getTime() + GAP * 60_000;
+          left -= mins;
         }
+        void dayIndex;
+        const days = new Set(items.map((i) => new Date(i.scheduledStart).toDateString())).size;
         const preview: PlanPreview = {
           previewId: uid(),
           generatedAt: nowIso(),
           items,
           atRiskTaskIds: atRisk,
-          warnings: atRisk.length ? [`${atRisk.length} task(s) may miss their deadline or exceed available time.`] : [],
-          summary: `[mock] Scheduled ${items.length} of ${open.length} unfinished task(s).`,
+          warnings: atRisk.length ? [`${atRisk.length} task${atRisk.length > 1 ? 's' : ''} may miss the deadline with ${Math.round(perDay / 6) / 10}h a day.`] : [],
+          summary: `Planned ${items.length} task${items.length === 1 ? '' : 's'} over ${days} day${days === 1 ? '' : 's'} with ${Math.round(perDay / 6) / 10}h of focus time per day${req.note ? `, taking into account: “${req.note.slice(0, 80)}”` : ''}.`,
         };
         previews.set(preview.previewId, preview);
         return preview;

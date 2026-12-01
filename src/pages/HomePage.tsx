@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Button, Checkbox, EmptyState, ErrorState, PriorityChip, ProgressBar, Skeleton, cx } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -30,10 +30,10 @@ function ClockArt() {
 }
 
 function Featured({ node }: { node: TaskNode }) {
-  const { openEditor } = useTasksContext();
+  const navigate = useNavigate();
   const late = isOverdue(node);
   return (
-    <button onClick={() => openEditor({ task: node })} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[32px] bg-deep p-6 text-left text-white transition hover:bg-deeper sm:p-8">
+    <button onClick={() => navigate(`/tasks/${node.id}`)} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[32px] bg-deep p-6 text-left text-white transition hover:bg-deeper sm:p-8">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-rose-400/90 px-2.5 py-0.5 text-xs font-bold text-white">Up next</span>
@@ -73,7 +73,7 @@ function PlanCard({ node }: { node: TaskNode }) {
   const shown = node.subtasks.slice(0, 4);
   return (
     <article className="flex flex-col rounded-[28px] bg-surface p-5">
-      <button onClick={() => openEditor({ task: node })} className="text-left">
+      <Link to={`/tasks/${node.id}`} className="text-left">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-lg font-extrabold leading-tight hover:underline">{node.title}</h3>
           <PriorityChip priority={node.priority} className="shrink-0" />
@@ -82,7 +82,7 @@ function PlanCard({ node }: { node: TaskNode }) {
           {node.subtasks.length ? `${done} out of ${node.subtasks.length}` : 'No steps yet'}
           {node.deadline && <> · <span className={cx(isOverdue(node) && 'font-bold text-rose-700')}>{relativeDeadline(node.deadline)}</span></>}
         </p>
-      </button>
+      </Link>
       <ul className="mt-3 space-y-2">
         {shown.map((s) => (
           <li key={s.id} className="flex items-center gap-2.5">
@@ -93,7 +93,7 @@ function PlanCard({ node }: { node: TaskNode }) {
       </ul>
       {node.subtasks.length > 4 && <p className="mt-2 text-xs font-bold text-mut">+{node.subtasks.length - 4} more</p>}
       {!node.subtasks.length && (
-        <button onClick={() => openEditor({ task: node })} className="mt-3 self-start rounded-full bg-mint px-3 py-1.5 text-sm font-bold text-deep hover:bg-sage/60">
+        <button onClick={() => openEditor({ defaults: { parentTaskId: node.id, priority: node.priority } })} className="mt-3 self-start rounded-full bg-mint px-3 py-1.5 text-sm font-bold text-deep hover:bg-sage/60">
           + Add steps
         </button>
       )}

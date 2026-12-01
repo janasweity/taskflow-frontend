@@ -15,6 +15,7 @@ export interface UsePlannerResult {
   error: string | null;
   current: CurrentPlan | null;
   currentLoading: boolean;
+  currentError: string | null;
   requestPreview(req?: PlannerPreviewRequest): Promise<PlanPreview | null>;
   applyPreview(): Promise<CurrentPlan | null>;
   discardPreview(): void;
@@ -82,6 +83,7 @@ export function usePlanner(opts: { loadCurrent?: boolean } = {}): UsePlannerResu
     error,
     current: cur.data ?? null,
     currentLoading: cur.isLoading,
+    currentError: cur.error,
     requestPreview,
     applyPreview,
     discardPreview,
