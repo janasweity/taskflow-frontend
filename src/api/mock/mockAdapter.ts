@@ -23,12 +23,20 @@ const wait = (signal?: AbortSignal) =>
 const nowIso = () => new Date().toISOString();
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
 
-export function createMockAdapter(): ApiAdapter {
+export const DEMO_CREDENTIALS = { email: 'demo@taskflow.dev', password: 'demo1234' } as const;
+
+export function createMockAdapter(opts: { seed?: boolean } = {}): ApiAdapter {
   const users = new Map<string, User & { password: string }>();
   const tokens = new Map<string, string>(); // token -> userId
   let tasks: Task[] = [];
   const previews = new Map<string, PlanPreview>();
   let current: CurrentPlan | null = null;
+
+  if (opts.seed) {
+    const demo = { id: 'demo-user', email: DEMO_CREDENTIALS.email, name: 'Sara Ahmad', createdAt: nowIso(), password: DEMO_CREDENTIALS.password };
+    users.set(demo.id, demo);
+    tasks = demoTasks(demo.id);
+  }
 
   function requireUser(): User {
     const token = tokenStorage.get();
@@ -189,4 +197,38 @@ export function createMockAdapter(): ApiAdapter {
       },
     },
   };
+}
+
+/** Demo data relative to today, so the preview always looks "in use". */
+function demoTasks(userId: string): Task[] {
+  const at = (dayOffset: number, h: number, m = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + dayOffset);
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  };
+  const out: Task[] = [];
+  const add = (
+    title: string,
+    o: Partial<Task> & { subs?: [string, boolean][] } = {},
+  ) => {
+    const { subs, ...rest } = o;
+    const t: Task = {
+      id: uid(), userId, parentTaskId: null, title, description: null, deadline: null, estimatedMinutes: 30,
+      priority: 'MEDIUM', status: 'TODO', createdAt: nowIso(), updatedAt: nowIso(), ...rest,
+    };
+    out.push(t);
+    subs?.forEach(([st, done]) =>
+      out.push({ ...t, id: uid(), parentTaskId: t.id, title: st, description: null, deadline: null, estimatedMinutes: 15, priority: t.priority, status: done ? 'DONE' : 'TODO' }),
+    );
+  };
+  add('Client meeting', { deadline: at(0, 10), priority: 'HIGH', estimatedMinutes: 60, description: 'Review the homepage draft with the client' });
+  add('Prepare for networks quiz', { deadline: at(0, 14), estimatedMinutes: 90, status: 'IN_PROGRESS', subs: [['Review slides 1–4', true], ['Solve practice set', false], ['Subnetting examples', false]] });
+  add('Groceries', { deadline: at(0, 18), priority: 'LOW', estimatedMinutes: 45, subs: [['Apples', true], ['Wheat bread', true], ['Soy milk', false], ['Chicken fillet', false]] });
+  add('Respond to emails', { deadline: at(1, 12), priority: 'LOW', estimatedMinutes: 30 });
+  add('Final project report', { deadline: at(2, 23, 59), priority: 'HIGH', estimatedMinutes: 240, status: 'IN_PROGRESS', description: 'Database course: ERD, schema and write-up', subs: [['ERD diagram', true], ['SQL schema', false], ['Write report', false], ['Presentation slides', false]] });
+  add('Plan weekend trip', { deadline: at(5, 20), estimatedMinutes: 60, subs: [['Book hotel', true], ['Convert currency', false], ['Pack suitcase', false]] });
+  add('Pay internet bill', { deadline: at(-1, 17), estimatedMinutes: 10 });
+  add('Gym session', { deadline: at(-1, 19), priority: 'LOW', estimatedMinutes: 60, status: 'DONE' });
+  return out;
 }

@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   /** "true" = use the in-memory mock adapter instead of the real backend. */
   readonly VITE_USE_MOCK_API?: string;
+  /** "memory" = MemoryRouter (embedded previews). Default: BrowserRouter. */
+  readonly VITE_ROUTER?: string;
 }
 
 interface ImportMeta {
