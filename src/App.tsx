@@ -6,6 +6,7 @@ import { useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './context/ProtectedRoute';
 import { TasksProvider } from './context/TasksContext';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { OnboardingPage, hasOnboarded } from './pages/OnboardingPage';
 import { HomePage } from './pages/HomePage';
 import { PlannerPage } from './pages/PlannerPage';
 import { SchedulePage } from './pages/SchedulePage';
@@ -29,11 +30,12 @@ function GuestOnly({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/welcome" element={<GuestOnly><OnboardingPage /></GuestOnly>} />
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route
         element={
-          <ProtectedRoute loading={<FullPageSpinner />} fallback={<Navigate to="/login" replace />}>
+          <ProtectedRoute loading={<FullPageSpinner />} fallback={<Navigate to={hasOnboarded() ? '/login' : '/welcome'} replace />}>
             <TasksProvider>
               <AppLayout />
             </TasksProvider>

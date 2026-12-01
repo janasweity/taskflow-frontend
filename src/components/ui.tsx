@@ -29,7 +29,7 @@ export function Button({ variant = 'primary', loading, className, children, disa
 
 export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button {...rest} aria-label={label} title={label} className={cx('relative grid size-11 place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-mint', className)}>
+    <button {...rest} aria-label={label} title={label} className={cx('glass relative grid size-11 place-items-center rounded-full text-ink transition hover:bg-white', className)}>
       {children}
     </button>
   );
@@ -82,7 +82,7 @@ export function Checkbox({ checked, onChange, label, disabled }: { checked: bool
       }}
       className={cx('grid size-6 shrink-0 place-items-center rounded-full border-2 transition disabled:opacity-50', checked ? 'border-deep bg-deep text-white' : 'border-sage bg-surface hover:border-teal')}
     >
-      {checked && <Icon name="check" size={14} stroke={3} />}
+      {checked && <span className="animate-check grid place-items-center"><Icon name="check" size={14} stroke={3} /></span>}
     </button>
   );
 }

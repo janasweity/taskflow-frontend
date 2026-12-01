@@ -70,7 +70,7 @@ export function SchedulePage() {
           </div>
 
           <div className="rounded-[32px] bg-deep p-4 sm:p-6">
-            <ol className="space-y-3">
+            <ol className="stagger space-y-3">
               {day?.items.map((i) => {
                 const t = byId.get(i.taskId);
                 const isDone = t?.status === 'DONE';

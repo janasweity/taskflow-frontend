@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router';
+import { FloatingShape } from '../components/Decor';
 import { Icon } from '../components/Icon';
 import { Button, Checkbox, EmptyState, ErrorState, PriorityChip, ProgressBar, Skeleton, cx } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -33,7 +34,9 @@ function Featured({ node }: { node: TaskNode }) {
   const navigate = useNavigate();
   const late = isOverdue(node);
   return (
-    <button onClick={() => navigate(`/tasks/${node.id}`)} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[32px] bg-deep p-6 text-left text-white transition hover:bg-deeper sm:p-8">
+    <button onClick={() => navigate(`/tasks/${node.id}`)} className="lift group relative flex w-full items-center gap-4 overflow-hidden rounded-[32px] bg-deep p-6 text-left text-white sm:p-8">
+      <FloatingShape kind="ring" size={70} className="-bottom-4 right-40 opacity-70" />
+      <FloatingShape kind="ball" size={26} className="right-6 top-6" delay={-2} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-rose-400/90 px-2.5 py-0.5 text-xs font-bold text-white">Up next</span>
@@ -60,7 +63,7 @@ function Featured({ node }: { node: TaskNode }) {
 
 function Stat({ label, value, tone = 'plain' }: { label: string; value: string; tone?: 'plain' | 'warn' | 'good' }) {
   return (
-    <div className={cx('rounded-3xl p-4', tone === 'warn' ? 'bg-rose-50' : tone === 'good' ? 'bg-aqua' : 'bg-surface')}>
+    <div className={cx('lift rounded-3xl p-4', tone === 'warn' ? 'bg-rose-50' : tone === 'good' ? 'bg-aqua' : 'glass')}>
       <p className={cx('text-3xl font-black tabular-nums', tone === 'warn' && 'text-rose-700')}>{value}</p>
       <p className="text-sm font-bold text-mut">{label}</p>
     </div>
@@ -72,7 +75,7 @@ function PlanCard({ node }: { node: TaskNode }) {
   const done = node.subtasks.filter((s) => s.status === 'DONE').length;
   const shown = node.subtasks.slice(0, 4);
   return (
-    <article className="flex flex-col rounded-[28px] bg-surface p-5">
+    <article className="lift flex flex-col rounded-[28px] bg-surface p-5">
       <Link to={`/tasks/${node.id}`} className="text-left">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-lg font-extrabold leading-tight hover:underline">{node.title}</h3>
@@ -135,7 +138,7 @@ export function HomePage() {
             </div>
           )}
 
-          <section aria-label="Overview" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section aria-label="Overview" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label="Completed" value={`${stats.completionRate}%`} tone="good" />
             <Stat label="Overdue" value={String(stats.overdue)} tone={stats.overdue ? 'warn' : 'plain'} />
             <Stat label="Due in 24h" value={String(stats.dueSoon)} />
@@ -150,7 +153,7 @@ export function HomePage() {
               </Link>
             </div>
             {plans.length ? (
-              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
+              <div className="stagger grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
                 {plans.map((n) => <PlanCard key={n.id} node={n} />)}
               </div>
             ) : (

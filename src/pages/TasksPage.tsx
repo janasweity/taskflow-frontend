@@ -59,7 +59,7 @@ function Timeline({ day }: { day: Date }) {
           </Button>
         </div>
       ) : (
-        <ol className="relative space-y-3">
+        <ol className="stagger relative space-y-3">
           {items.map((t) => {
             const node = nodeById.get(t.id);
             const done = t.status === 'DONE';
@@ -91,7 +91,7 @@ function TaskRow({ node }: { node: TaskNode }) {
   const done = node.status === 'DONE';
   const late = isOverdue(node);
   return (
-    <li className="rounded-3xl bg-surface p-4">
+    <li className="lift rounded-3xl bg-surface p-4">
       <div className="flex items-start gap-3">
         <div className="pt-0.5">
           <Checkbox checked={done} label={`Mark ${node.title} ${done ? 'not done' : 'done'}`} disabled={pendingIds.has(node.id)} onChange={(v) => void setStatus(node.id, v ? 'DONE' : 'TODO')} />
@@ -170,7 +170,7 @@ function AllTasks() {
         </div>
       </div>
       {list.length ? (
-        <ul className="space-y-3">{list.map((n) => <TaskRow key={n.id} node={n} />)}</ul>
+        <ul className="stagger space-y-3">{list.map((n) => <TaskRow key={n.id} node={n} />)}</ul>
       ) : (
         <p className="rounded-3xl bg-surface p-6 text-center text-mut">No tasks match these filters.</p>
       )}

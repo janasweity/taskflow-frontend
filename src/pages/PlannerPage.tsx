@@ -181,9 +181,9 @@ export function PlannerPage() {
               {days.map((d) => (
                 <div key={d.date.toDateString()}>
                   <h3 className="mb-2 text-lg font-black">{dayTitle(d.date)}</h3>
-                  <ol className="space-y-2">
+                  <ol className="stagger space-y-2">
                     {d.items.map((i) => (
-                      <li key={i.taskId} className="flex gap-3 rounded-3xl bg-surface p-4">
+                      <li key={i.taskId} className="lift flex gap-3 rounded-3xl bg-surface p-4">
                         <div className="w-14 shrink-0 text-sm font-extrabold tabular-nums text-deep">
                           {fmtTime(i.scheduledStart)}
                           <span className="block text-xs font-bold text-mut">{fmtTime(i.scheduledEnd)}</span>

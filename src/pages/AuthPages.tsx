@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { DEMO_CREDENTIALS, USE_MOCK_API } from '../api';
+import mobileTasks from '../assets/illustrations/mobile-tasks.svg';
+import { BackgroundBlobs, FloatingShape } from '../components/Decor';
 import { Icon } from '../components/Icon';
 import { Button, cx } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -19,20 +21,14 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
         </span>
         <h1 className="mt-auto max-w-md text-5xl font-black leading-[1.05]">Organize your tasks efficiently.</h1>
         <p className="mt-4 max-w-sm text-lg text-white/75">Main tasks, small steps, clear deadlines, so you always know what to do next.</p>
-        {/* decorative stacked cards */}
-        <svg className="pointer-events-none absolute -right-10 top-16 w-80 opacity-90" viewBox="0 0 320 300" aria-hidden="true">
-          <rect x="40" y="20" width="240" height="90" rx="28" fill="#c8efe2" transform="rotate(-6 160 65)" />
-          <rect x="60" y="120" width="220" height="80" rx="26" fill="#a8d4c7" transform="rotate(4 170 160)" />
-          <rect x="30" y="205" width="230" height="74" rx="24" fill="#4e9c8b" />
-          <circle cx="78" cy="62" r="14" fill="#2a6a5d" transform="rotate(-6 160 65)" />
-          <path d="M71 62l5 5 10-10" stroke="#c8efe2" strokeWidth="4" fill="none" strokeLinecap="round" transform="rotate(-6 160 65)" />
-          <rect x="104" y="52" width="120" height="10" rx="5" fill="#2a6a5d" opacity=".35" transform="rotate(-6 160 65)" />
-          <rect x="100" y="150" width="110" height="10" rx="5" fill="#1d4c43" opacity=".35" transform="rotate(4 170 160)" />
-          <rect x="62" y="236" width="140" height="10" rx="5" fill="#c8efe2" opacity=".6" />
-        </svg>
+        <FloatingShape kind="ring" size={110} className="right-12 top-10" />
+        <FloatingShape kind="ball" size={44} className="left-1/2 top-28" delay={-3} />
+        <FloatingShape kind="pill" size={90} className="bottom-40 right-10" delay={-5} rotate={-18} />
+        <img src={mobileTasks} alt="" className="pointer-events-none absolute left-1/2 top-1/2 w-[78%] max-w-md -translate-x-1/2 -translate-y-[62%] drop-shadow-2xl" />
       </section>
-      <section className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
+      <section className="relative flex items-center justify-center overflow-hidden p-6">
+        <BackgroundBlobs />
+        <div className="glass animate-fade-up w-full max-w-sm rounded-[32px] p-6 shadow-xl sm:p-8">
           <h2 className="text-3xl font-black">{title}</h2>
           <p className="mt-1 text-mut">{subtitle}</p>
           {children}

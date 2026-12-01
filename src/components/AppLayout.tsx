@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { BackgroundBlobs } from './Decor';
 import { useAuth } from '../context/AuthContext';
 import { useTasksContext } from '../context/TasksContext';
 import { isDueSoon, isOverdue } from '../hooks/taskUtils';
@@ -66,7 +67,7 @@ function NotificationsBell() {
         {items.length > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-rose-500 ring-2 ring-surface" />}
       </IconButton>
       {open && (
-        <div className="animate-pop absolute right-0 top-14 z-30 w-[min(340px,calc(100vw-32px))] rounded-3xl bg-surface p-3 shadow-xl ring-1 ring-line">
+        <div className="glass animate-pop absolute right-0 top-14 z-30 w-[min(340px,calc(100vw-32px))] rounded-3xl p-3 shadow-xl">
           <p className="px-2 pb-2 font-extrabold">Notifications</p>
           {items.length === 0 ? (
             <p className="px-2 pb-3 text-sm text-mut">You're all caught up. Nothing overdue or due soon.</p>
@@ -103,12 +104,14 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const { openEditor } = useTasksContext();
   const navigate = useNavigate();
+  const location = useLocation();
   const name = user?.name || user?.email || 'You';
 
   return (
     <div className="min-h-dvh md:flex">
+      <BackgroundBlobs />
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-line bg-surface p-6 md:flex">
+      <aside className="glass sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-y-0 border-l-0 p-6 md:flex">
         <Logo />
         <nav className="flex flex-col gap-1" aria-label="Main">
           {NAV.map((n) => (
@@ -120,7 +123,7 @@ export function AppLayout() {
         <button onClick={() => openEditor()} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-aqua font-extrabold text-deeper hover:bg-sage">
           <Icon name="plus" /> New task
         </button>
-        <div className="mt-auto rounded-3xl bg-mint p-4">
+        <div className="mt-auto rounded-3xl bg-mint/80 p-4">
           <p className="truncate font-extrabold">{name}</p>
           <p className="truncate text-sm text-mut">{user?.email}</p>
           <button onClick={logout} className="mt-3 flex items-center gap-2 text-sm font-bold text-deep hover:underline">
@@ -145,12 +148,14 @@ export function AppLayout() {
           </IconButton>
         </header>
         <main className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-10 md:pb-12">
-          <Outlet />
+          <div key={location.pathname} className="animate-fade-up">
+            <Outlet />
+          </div>
         </main>
       </div>
 
       {/* Mobile bottom nav */}
-      <nav aria-label="Main" className="fixed inset-x-4 bottom-4 z-20 flex items-center justify-around rounded-full bg-surface p-2 shadow-lg ring-1 ring-line md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-4 bottom-4 z-20 flex items-center justify-around glass rounded-full p-2 shadow-lg md:hidden">
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cx('flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[11px] font-bold', isActive ? 'text-deep' : 'text-mut')}>
             <Icon name={n.icon} /> <span className="max-w-full truncate">{n.label.replace('My ', '')}</span>
