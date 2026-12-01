@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the data-theme attribute on <html> (set by ThemeContext / index.html), not the OS setting directly. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* Palette: soft mint / sage / deep teal (from the colour reference). Layout & shapes from the task-app reference. */
 @theme {
   --color-bg: #eaf3ef;
@@ -16,6 +19,21 @@
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Dark theme: redefines the SAME tokens so bg-bg, bg-surface, text-ink, text-mut, bg-mint, border-line...
+   switch automatically. --color-deep, --color-deeper and --color-aqua stay the same in both themes. */
+:root[data-theme="dark"] {
+  --color-bg: #0e1a17;
+  --color-surface: #15241f;
+  --color-mint: #1d3a33;
+  --color-sage: #2f5a4f;
+  --color-teal: #6cc2ad;
+  --color-line: #24403a;
+  --color-ink: #e6f2ee;
+  --color-mut: #93aba4;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-bg text-ink font-sans antialiased; }
 :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
@@ -26,15 +44,22 @@ body { @apply bg-bg text-ink font-sans antialiased; }
 @media (prefers-reduced-motion: reduce) { .animate-pop { animation: none; } }
 
 /* ---------- Motion & depth ---------- */
-@keyframes float { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)) } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)) } }
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(calc(var(--r, 0deg) - 12deg)) }
+  50% { transform: translateY(-28px) rotate(calc(var(--r, 0deg) + 12deg)) }
+}
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
 @keyframes check-pop { 0% { transform: scale(.6) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
-@keyframes blob { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(30px,-20px) scale(1.08) } }
+@keyframes blob { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(60px,-40px) scale(1.15) } }
 
-.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-float { animation: float 4.5s ease-in-out infinite; }
 .animate-fade-up { animation: fade-up .45s cubic-bezier(.2,.7,.2,1) both; }
 .animate-check { animation: check-pop .28s ease-out; }
-.animate-blob { animation: blob 14s ease-in-out infinite; }
+.animate-blob { animation: blob 10s ease-in-out infinite; }
+/* Mouse parallax: --mx/--my (-1..1) are set on :root by Decor.tsx; --depth is per shape (0.2-1).
+   Lives on a wrapper so it doesn't fight the float animation on the inner element. */
+.parallax { transform: translate3d(calc(var(--mx, 0) * var(--depth, 0) * 30px), calc(var(--my, 0) * var(--depth, 0) * 30px), 0); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+@media (hover: none), (pointer: coarse) { .parallax { transform: none; } }
 /* Children appear one after another */
 .stagger > * { animation: fade-up .45s cubic-bezier(.2,.7,.2,1) both; }
 .stagger > *:nth-child(2) { animation-delay: .05s } .stagger > *:nth-child(3) { animation-delay: .1s }
@@ -45,16 +70,20 @@ body { @apply bg-bg text-ink font-sans antialiased; }
 
 /* Frosted glass */
 .glass { background: rgb(255 255 255 / .62); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgb(255 255 255 / .75); }
+:root[data-theme="dark"] .glass { background: rgb(21 36 31 / .6); border-color: rgb(255 255 255 / .08); }
 .glass-dark { background: rgb(255 255 255 / .12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgb(255 255 255 / .18); }
 
 /* 3D-looking shapes, pure CSS */
 .shape-ring { border-radius: 9999px; background: conic-gradient(from 210deg, #c8efe2, #4e9c8b, #1d4c43, #a8d4c7, #c8efe2);
   -webkit-mask: radial-gradient(farthest-side, transparent 52%, #000 54%); mask: radial-gradient(farthest-side, transparent 52%, #000 54%);
-  filter: drop-shadow(0 14px 18px rgb(29 76 67 / .35)); }
-.shape-ball { border-radius: 9999px; background: radial-gradient(circle at 32% 28%, #ffffff 0%, #c8efe2 22%, #4e9c8b 62%, #1d4c43 100%); box-shadow: 0 16px 24px -10px rgb(29 76 67 / .45); }
-.shape-pill { border-radius: 9999px; background: linear-gradient(135deg, #ffffff 0%, #c8efe2 35%, #7fbfae 100%); box-shadow: inset -6px -8px 14px rgb(29 76 67 / .25), 0 14px 22px -12px rgb(29 76 67 / .4); }
+  filter: drop-shadow(0 0 24px rgb(200 239 226 / .6)) drop-shadow(0 18px 20px rgb(29 76 67 / .5)); }
+.shape-ball { border-radius: 9999px; background: radial-gradient(circle at 32% 28%, #ffffff 0%, #c8efe2 18%, #4e9c8b 55%, #12352e 100%);
+  box-shadow: 0 0 24px rgb(200 239 226 / .6), 0 20px 26px -10px rgb(29 76 67 / .6); }
+.shape-pill { border-radius: 9999px; background: linear-gradient(135deg, #ffffff 0%, #c8efe2 30%, #5fae9a 100%);
+  box-shadow: inset -6px -8px 14px rgb(29 76 67 / .35), 0 0 24px rgb(200 239 226 / .6), 0 18px 24px -12px rgb(29 76 67 / .55); }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .animate-fade-up, .animate-check, .animate-blob, .stagger > * { animation: none; }
+  .parallax { transform: none; transition: none; }
   .lift, .lift:hover { transition: none; transform: none; }
 }

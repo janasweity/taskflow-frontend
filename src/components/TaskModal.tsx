@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 import { useToast } from './Toast';
 import { Button, Checkbox, PRIORITY_LABEL, STATUS_LABEL, cx } from './ui';
 
-const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base outline-none transition focus:border-teal focus:ring-4 focus:ring-aqua';
+const field = 'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base outline-none transition focus:border-teal focus:ring-4 focus:ring-aqua dark:focus:ring-teal/30';
 const label = 'mb-1.5 block text-sm font-bold text-mut';
 
 function Segmented<T extends string>({ options, value, onChange, render, name }: { options: readonly T[]; value: T; onChange: (v: T) => void; render: (v: T) => string; name: string }) {
@@ -22,7 +22,7 @@ function Segmented<T extends string>({ options, value, onChange, render, name }:
           role="radio"
           aria-checked={value === o}
           onClick={() => onChange(o)}
-          className={cx('min-h-10 rounded-full px-2 text-sm font-bold transition', value === o ? 'bg-deep text-white shadow' : 'text-deep hover:bg-white/60')}
+          className={cx('min-h-10 rounded-full px-2 text-sm font-bold transition', value === o ? 'bg-deep text-white shadow' : 'text-deep dark:text-teal hover:bg-white/60 dark:hover:bg-white/10')}
         >
           {render(o)}
         </button>
@@ -134,7 +134,7 @@ export function TaskModal({ state, onClose }: { state: EditorState; onClose: () 
           <div>
             <label htmlFor="tm-t" className={label}>Title</label>
             <input id="tm-t" ref={titleRef} className={cx(field, errors.title && 'border-rose-400')} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Finish project report" maxLength={140} aria-invalid={!!errors.title} />
-            {errors.title && <p className="mt-1 text-sm font-semibold text-rose-700">{errors.title}</p>}
+            {errors.title && <p className="mt-1 text-sm font-semibold text-rose-700 dark:text-rose-300">{errors.title}</p>}
           </div>
           <div>
             <label htmlFor="tm-d" className={label}>Description <span className="font-semibold">(optional)</span></label>
@@ -159,7 +159,7 @@ export function TaskModal({ state, onClose }: { state: EditorState; onClose: () 
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-mut">m</span>
                 </label>
               </div>
-              {errors.est && <p className="mt-1 text-sm font-semibold text-rose-700">{errors.est}</p>}
+              {errors.est && <p className="mt-1 text-sm font-semibold text-rose-700 dark:text-rose-300">{errors.est}</p>}
             </div>
           </div>
           <div>
@@ -187,7 +187,7 @@ export function TaskModal({ state, onClose }: { state: EditorState; onClose: () 
                       <li key={s.id} className="flex items-center gap-3 py-1">
                         <Checkbox checked={s.status === 'DONE'} label={`Mark ${s.title} done`} disabled={pendingIds.has(s.id)} onChange={(v) => void setStatus(s.id, v ? 'DONE' : 'TODO')} />
                         <span className={cx('flex-1 font-semibold', s.status === 'DONE' && 'text-mut line-through')}>{s.title}</span>
-                        <button type="button" onClick={() => void deleteTask(s.id)} aria-label={`Delete ${s.title}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-rose-50 hover:text-rose-700">
+                        <button type="button" onClick={() => void deleteTask(s.id)} aria-label={`Delete ${s.title}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300">
                           <Icon name="trash" size={16} />
                         </button>
                       </li>
@@ -196,7 +196,7 @@ export function TaskModal({ state, onClose }: { state: EditorState; onClose: () 
                       <li key={i} className="flex items-center gap-3 py-1">
                         <span className="size-6 rounded-full border-2 border-sage" />
                         <span className="flex-1 font-semibold">{s}</span>
-                        <button type="button" onClick={() => setDraftSubs((l) => l.filter((_, j) => j !== i))} aria-label={`Remove ${s}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-rose-50 hover:text-rose-700">
+                        <button type="button" onClick={() => setDraftSubs((l) => l.filter((_, j) => j !== i))} aria-label={`Remove ${s}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300">
                           <Icon name="x" size={16} />
                         </button>
                       </li>

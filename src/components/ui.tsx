@@ -8,9 +8,9 @@ export { cx };
 type BtnVariant = 'primary' | 'soft' | 'ghost' | 'danger' | 'light';
 const BTN: Record<BtnVariant, string> = {
   primary: 'bg-deep text-white hover:bg-deeper',
-  soft: 'bg-mint text-deep hover:bg-sage/60',
+  soft: 'bg-mint text-deep dark:text-teal hover:bg-sage/60',
   ghost: 'bg-transparent text-ink hover:bg-mint/60',
-  danger: 'bg-red-50 text-red-700 hover:bg-red-100',
+  danger: 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70',
   light: 'bg-aqua text-deeper hover:bg-white',
 };
 
@@ -29,7 +29,7 @@ export function Button({ variant = 'primary', loading, className, children, disa
 
 export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <button {...rest} aria-label={label} title={label} className={cx('glass relative grid size-11 place-items-center rounded-full text-ink transition hover:bg-white', className)}>
+    <button {...rest} aria-label={label} title={label} className={cx('glass relative grid size-11 place-items-center rounded-full text-ink transition hover:bg-white dark:hover:bg-mint', className)}>
       {children}
     </button>
   );
@@ -37,8 +37,8 @@ export function IconButton({ label, className, children, ...rest }: ButtonHTMLAt
 
 const PRIORITY: Record<TaskPriority, { label: string; cls: string }> = {
   LOW: { label: 'Low', cls: 'bg-aqua text-deeper' },
-  MEDIUM: { label: 'Medium', cls: 'bg-amber-100 text-amber-800' },
-  HIGH: { label: 'High', cls: 'bg-rose-100 text-rose-700' },
+  MEDIUM: { label: 'Medium', cls: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200' },
+  HIGH: { label: 'High', cls: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' },
 };
 export const PRIORITY_LABEL = (p: TaskPriority) => PRIORITY[p].label;
 
@@ -48,7 +48,7 @@ export function PriorityChip({ priority, className }: { priority: TaskPriority; 
 
 const STATUS: Record<TaskStatus, { label: string; cls: string }> = {
   TODO: { label: 'To do', cls: 'bg-line text-mut' },
-  IN_PROGRESS: { label: 'In progress', cls: 'bg-sage/60 text-deeper' },
+  IN_PROGRESS: { label: 'In progress', cls: 'bg-sage/60 text-deeper dark:text-aqua' },
   DONE: { label: 'Done', cls: 'bg-deep text-white' },
 };
 export const STATUS_LABEL = (s: TaskStatus) => STATUS[s].label;
@@ -80,7 +80,7 @@ export function Checkbox({ checked, onChange, label, disabled }: { checked: bool
         e.stopPropagation();
         onChange(!checked);
       }}
-      className={cx('grid size-6 shrink-0 place-items-center rounded-full border-2 transition disabled:opacity-50', checked ? 'border-deep bg-deep text-white' : 'border-sage bg-surface hover:border-teal')}
+      className={cx('grid size-6 shrink-0 place-items-center rounded-full border-2 transition disabled:opacity-50', checked ? 'border-deep bg-deep text-white' : 'border-sage bg-surface hover:border-teal dark:border-teal/60')}
     >
       {checked && <span className="animate-check grid place-items-center"><Icon name="check" size={14} stroke={3} /></span>}
     </button>
@@ -100,7 +100,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
     <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-sage bg-surface/60 px-6 py-10 text-center">
       <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
         <circle cx="36" cy="36" r="34" fill="var(--color-mint)" />
-        <rect x="22" y="18" width="28" height="36" rx="6" fill="#fff" stroke="var(--color-teal)" strokeWidth="2.5" />
+        <rect x="22" y="18" width="28" height="36" rx="6" fill="var(--color-surface)" stroke="var(--color-teal)" strokeWidth="2.5" />
         <path d="M29 30h14M29 37h14M29 44h8" stroke="var(--color-sage)" strokeWidth="3" strokeLinecap="round" />
       </svg>
       <h3 className="mt-3 text-lg font-extrabold">{title}</h3>
@@ -112,7 +112,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center rounded-3xl bg-rose-50 px-6 py-8 text-center text-rose-800">
+    <div role="alert" className="flex flex-col items-center rounded-3xl bg-rose-50 dark:bg-rose-950/40 px-6 py-8 text-center text-rose-800 dark:text-rose-200">
       <Icon name="alert" size={28} />
       <p className="mt-2 font-bold">{message}</p>
       {onRetry && (
@@ -126,5 +126,5 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 export function Avatar({ name, className }: { name: string; className?: string }) {
   const initials = name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
-  return <span className={cx('grid size-12 shrink-0 place-items-center rounded-full bg-sage text-lg font-extrabold text-deeper ring-4 ring-surface', className)}>{initials || '?'}</span>;
+  return <span className={cx('grid size-12 shrink-0 place-items-center rounded-full bg-sage text-lg font-extrabold text-deeper dark:bg-teal ring-4 ring-surface', className)}>{initials || '?'}</span>;
 }

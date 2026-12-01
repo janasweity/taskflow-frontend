@@ -6,6 +6,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <title>TaskFlow</title>
+    <!-- Apply the saved theme before first paint (no light flash). Keep in sync with src/context/ThemeContext.tsx. -->
+    <script>
+      (function () {
+        var m = 'system';
+        try { m = localStorage.getItem('taskflow.theme') || 'system'; } catch (e) {}
+        var dark = m === 'dark' || (m !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -69,7 +69,7 @@ function Timeline({ day }: { day: Date }) {
                 <Link to={`/tasks/${t.id}`} className={cx('block min-w-0 flex-1 rounded-3xl p-4 text-left transition', done ? 'bg-white/5' : 'bg-white/10 hover:bg-white/15')}>
                   <div className="flex items-center justify-between gap-2">
                     <PriorityChip priority={t.priority} />
-                    {isOverdue(t) && <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">Overdue</span>}
+                    {isOverdue(t) && <span className="rounded-full bg-rose-100 dark:bg-rose-950/60 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-300">Overdue</span>}
                     {done && <span className="rounded-full bg-aqua px-2.5 py-0.5 text-xs font-bold text-deeper">Done</span>}
                   </div>
                   <p className={cx('mt-2 text-lg font-extrabold text-white', done && 'line-through opacity-60')}>{t.title}</p>
@@ -101,7 +101,7 @@ function TaskRow({ node }: { node: TaskNode }) {
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-mut">
             <PriorityChip priority={node.priority} />
             <StatusChip status={node.status} />
-            {node.deadline && <span className={cx('font-semibold', late && 'text-rose-700')}>{relativeDeadline(node.deadline)}</span>}
+            {node.deadline && <span className={cx('font-semibold', late && 'text-rose-700 dark:text-rose-300')}>{relativeDeadline(node.deadline)}</span>}
             <span className="inline-flex items-center gap-1"><Icon name="clock" size={14} /> {fmtMinutes(node.estimatedMinutes)}</span>
           </div>
           {node.subtasks.length > 0 && <ProgressBar value={taskProgress(node)} className="mt-3 max-w-sm" />}
@@ -121,7 +121,7 @@ function TaskRow({ node }: { node: TaskNode }) {
             </li>
           ))}
           <li>
-            <button onClick={() => openEditor({ defaults: { parentTaskId: node.id, priority: node.priority } })} className="text-sm font-bold text-deep hover:underline">+ Add step</button>
+            <button onClick={() => openEditor({ defaults: { parentTaskId: node.id, priority: node.priority } })} className="text-sm font-bold text-deep dark:text-teal hover:underline">+ Add step</button>
           </li>
         </ul>
       )}
@@ -153,7 +153,7 @@ function AllTasks() {
         <label className="relative flex-1">
           <span className="sr-only">Search tasks</span>
           <Icon name="search" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mut" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks and steps" className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-base outline-none focus:border-teal focus:ring-4 focus:ring-aqua" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks and steps" className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-base outline-none focus:border-teal focus:ring-4 focus:ring-aqua dark:focus:ring-teal/30" />
         </label>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {STATUS_FILTERS.map((f) => (

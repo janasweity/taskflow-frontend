@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { BackgroundBlobs } from './Decor';
+import { ThemeToggle } from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useTasksContext } from '../context/TasksContext';
 import { isDueSoon, isOverdue } from '../hooks/taskUtils';
@@ -82,12 +83,12 @@ function NotificationsBell() {
                     }}
                     className="flex w-full items-start gap-3 rounded-2xl p-2 text-left hover:bg-mint/60"
                   >
-                    <span className={cx('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', kind === 'overdue' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}>
+                    <span className={cx('mt-0.5 grid size-8 shrink-0 place-items-center rounded-full', kind === 'overdue' ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200')}>
                       <Icon name={kind === 'overdue' ? 'alert' : 'clock'} size={16} />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{t.title}</span>
-                      <span className={cx('text-xs font-semibold', kind === 'overdue' ? 'text-rose-700' : 'text-mut')}>{relativeDeadline(t.deadline!)}</span>
+                      <span className={cx('text-xs font-semibold', kind === 'overdue' ? 'text-rose-700 dark:text-rose-300' : 'text-mut')}>{relativeDeadline(t.deadline!)}</span>
                     </span>
                   </button>
                 </li>
@@ -120,13 +121,13 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <button onClick={() => openEditor()} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-aqua font-extrabold text-deeper hover:bg-sage">
+        <button onClick={() => openEditor()} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-aqua font-extrabold text-deeper hover:bg-sage dark:hover:bg-teal">
           <Icon name="plus" /> New task
         </button>
         <div className="mt-auto rounded-3xl bg-mint/80 p-4">
           <p className="truncate font-extrabold">{name}</p>
           <p className="truncate text-sm text-mut">{user?.email}</p>
-          <button onClick={logout} className="mt-3 flex items-center gap-2 text-sm font-bold text-deep hover:underline">
+          <button onClick={logout} className="mt-3 flex items-center gap-2 text-sm font-bold text-deep dark:text-teal hover:underline">
             <Icon name="logout" size={16} /> Log out
           </button>
         </div>
@@ -139,6 +140,7 @@ export function AppLayout() {
             <p className="truncate font-extrabold leading-tight">{name}</p>
             <span className="mt-1 inline-block rounded-full bg-aqua px-2.5 py-0.5 text-xs font-bold text-deeper">Free account</span>
           </div>
+          <ThemeToggle />
           <IconButton label="My Schedule" onClick={() => navigate('/schedule')}>
             <Icon name="calendar" />
           </IconButton>
@@ -157,7 +159,7 @@ export function AppLayout() {
       {/* Mobile bottom nav */}
       <nav aria-label="Main" className="fixed inset-x-4 bottom-4 z-20 flex items-center justify-around glass rounded-full p-2 shadow-lg md:hidden">
         {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cx('flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[11px] font-bold', isActive ? 'text-deep' : 'text-mut')}>
+          <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cx('flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-full text-[11px] font-bold', isActive ? 'text-deep dark:text-teal' : 'text-mut')}>
             <Icon name={n.icon} /> <span className="max-w-full truncate">{n.label.replace('My ', '')}</span>
           </NavLink>
         ))}

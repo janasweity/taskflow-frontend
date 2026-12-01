@@ -30,7 +30,7 @@ export function SchedulePage() {
           </p>
         </div>
         {current && (
-          <Link to="/planner" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-aqua px-5 font-bold text-deeper hover:bg-sage">
+          <Link to="/planner" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-aqua px-5 font-bold text-deeper hover:bg-sage dark:hover:bg-teal">
             <Icon name="sparkle" size={18} /> Re-plan
           </Link>
         )}
@@ -63,7 +63,7 @@ export function SchedulePage() {
               return (
                 <button key={k} aria-pressed={on} onClick={() => setPicked(k)} className={cx('flex h-14 shrink-0 items-center gap-2 rounded-full px-5 font-bold transition', on ? 'bg-aqua text-deeper ring-2 ring-sage' : 'bg-surface text-mut hover:bg-mint')}>
                   {k === todayKey ? 'Today' : d.date.toLocaleDateString('en-GB', { weekday: 'short' })}, {d.date.getDate()} {d.date.toLocaleDateString('en-GB', { month: 'short' })}
-                  <span className={cx('grid size-6 place-items-center rounded-full text-xs', on ? 'bg-deep text-white' : 'bg-mint text-deep')}>{d.items.length}</span>
+                  <span className={cx('grid size-6 place-items-center rounded-full text-xs', on ? 'bg-deep text-white' : 'bg-mint text-deep dark:text-teal')}>{d.items.length}</span>
                 </button>
               );
             })}

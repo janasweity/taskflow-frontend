@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { AppLayout } from './components/AppLayout';
 import { Spinner } from './components/ui';
 import { useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './context/ProtectedRoute';
 import { TasksProvider } from './context/TasksContext';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
-import { OnboardingPage, hasOnboarded } from './pages/OnboardingPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { HomePage } from './pages/HomePage';
 import { PlannerPage } from './pages/PlannerPage';
 import { SchedulePage } from './pages/SchedulePage';
@@ -14,14 +14,18 @@ import { TaskDetailsPage } from './pages/TaskDetailsPage';
 import { TasksPage } from './pages/TasksPage';
 
 const FullPageSpinner = () => (
-  <div className="grid min-h-dvh place-items-center text-deep">
+  <div className="grid min-h-dvh place-items-center text-deep dark:text-teal">
     <Spinner size={36} />
   </div>
 );
 
-/** Evaluated at redirect time (not when App first rendered). */
+/**
+ * Every signed-out visit to an app page starts at /welcome (then Skip / Get started -> /login).
+ * Remembers the wanted page in state.from so login can return there.
+ */
 function SignedOutRedirect() {
-  return <Navigate to={hasOnboarded() ? '/login' : '/welcome'} replace />;
+  const location = useLocation();
+  return <Navigate to="/welcome" replace state={{ from: location }} />;
 }
 
 /** Signed-in users skip the login/register pages. */

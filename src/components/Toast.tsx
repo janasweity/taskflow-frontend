@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             className={cx(
               'animate-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold shadow-lg',
-              t.tone === 'error' ? 'bg-rose-700 text-white' : t.tone === 'info' ? 'bg-ink text-white' : 'bg-deeper text-white',
+              t.tone === 'error' ? 'bg-rose-700 text-white' : t.tone === 'info' ? 'bg-ink text-white dark:bg-deep' : 'bg-deeper text-white',
             )}
           >
             <Icon name={t.tone === 'error' ? 'alert' : t.tone === 'info' ? 'bell' : 'check'} size={18} />

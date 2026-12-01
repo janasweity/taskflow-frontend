@@ -46,7 +46,7 @@ function Featured({ node }: { node: TaskNode }) {
         {node.description && <p className="mt-1 line-clamp-2 text-white/75">{node.description}</p>}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {node.deadline && (
-            <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold', late ? 'bg-rose-100 text-rose-700' : 'bg-white text-deeper')}>
+            <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold', late ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300' : 'bg-white text-deeper')}>
               <Icon name="calendar" size={15} /> {relativeDeadline(node.deadline)}
             </span>
           )}
@@ -63,9 +63,9 @@ function Featured({ node }: { node: TaskNode }) {
 
 function Stat({ label, value, tone = 'plain' }: { label: string; value: string; tone?: 'plain' | 'warn' | 'good' }) {
   return (
-    <div className={cx('lift rounded-3xl p-4', tone === 'warn' ? 'bg-rose-50' : tone === 'good' ? 'bg-aqua' : 'glass')}>
-      <p className={cx('text-3xl font-black tabular-nums', tone === 'warn' && 'text-rose-700')}>{value}</p>
-      <p className="text-sm font-bold text-mut">{label}</p>
+    <div className={cx('lift rounded-3xl p-4', tone === 'warn' ? 'bg-rose-50 dark:bg-rose-950/40' : tone === 'good' ? 'bg-aqua dark:text-deeper' : 'glass')}>
+      <p className={cx('text-3xl font-black tabular-nums', tone === 'warn' && 'text-rose-700 dark:text-rose-300')}>{value}</p>
+      <p className={cx('text-sm font-bold text-mut', tone === 'good' && 'dark:text-deep')}>{label}</p>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function PlanCard({ node }: { node: TaskNode }) {
         </div>
         <p className="mt-0.5 text-sm text-mut">
           {node.subtasks.length ? `${done} out of ${node.subtasks.length}` : 'No steps yet'}
-          {node.deadline && <> · <span className={cx(isOverdue(node) && 'font-bold text-rose-700')}>{relativeDeadline(node.deadline)}</span></>}
+          {node.deadline && <> · <span className={cx(isOverdue(node) && 'font-bold text-rose-700 dark:text-rose-300')}>{relativeDeadline(node.deadline)}</span></>}
         </p>
       </Link>
       <ul className="mt-3 space-y-2">
@@ -96,7 +96,7 @@ function PlanCard({ node }: { node: TaskNode }) {
       </ul>
       {node.subtasks.length > 4 && <p className="mt-2 text-xs font-bold text-mut">+{node.subtasks.length - 4} more</p>}
       {!node.subtasks.length && (
-        <button onClick={() => openEditor({ defaults: { parentTaskId: node.id, priority: node.priority } })} className="mt-3 self-start rounded-full bg-mint px-3 py-1.5 text-sm font-bold text-deep hover:bg-sage/60">
+        <button onClick={() => openEditor({ defaults: { parentTaskId: node.id, priority: node.priority } })} className="mt-3 self-start rounded-full bg-mint px-3 py-1.5 text-sm font-bold text-deep dark:text-teal hover:bg-sage/60">
           + Add steps
         </button>
       )}
@@ -148,7 +148,7 @@ export function HomePage() {
           <section>
             <div className="mb-3 flex items-end justify-between">
               <h2 className="text-2xl font-black">My plans</h2>
-              <Link to="/tasks" className="flex items-center gap-1 text-sm font-bold text-deep hover:underline">
+              <Link to="/tasks" className="flex items-center gap-1 text-sm font-bold text-deep dark:text-teal hover:underline">
                 See all <Icon name="chevron" size={16} />
               </Link>
             </div>

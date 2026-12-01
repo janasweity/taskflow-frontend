@@ -4,6 +4,7 @@ import { BrowserRouter, MemoryRouter } from 'react-router';
 import App from './App';
 import { ToastProvider } from './components/Toast';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 
 // MemoryRouter only for the single-file embedded preview; real deployments use BrowserRouter.
@@ -11,12 +12,14 @@ const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : Browser
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Router>
-      <ToastProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </ToastProvider>
-    </Router>
+    <ThemeProvider>
+      <Router>
+        <ToastProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </ToastProvider>
+      </Router>
+    </ThemeProvider>
   </StrictMode>,
 );

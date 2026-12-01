@@ -21,7 +21,7 @@ export function TaskDetailsPage() {
   if (status === 'loading' && !tasks.length) return <div className="space-y-4"><Skeleton className="h-10 w-40" /><Skeleton className="h-56" /><Skeleton className="h-64" /></div>;
   if (status === 'error') return <ErrorState message={error ?? 'Could not load task'} onRetry={reload} />;
   if (!task)
-    return <EmptyState title="Task not found" text="It may have been deleted." action={<Link to="/tasks" className="font-bold text-deep hover:underline">Back to My Tasks</Link>} />;
+    return <EmptyState title="Task not found" text="It may have been deleted." action={<Link to="/tasks" className="font-bold text-deep dark:text-teal hover:underline">Back to My Tasks</Link>} />;
 
   const parent = task.parentTaskId ? tasks.find((t) => t.id === task.parentTaskId) : undefined;
   const node = nodeById.get(task.id);
@@ -49,8 +49,8 @@ export function TaskDetailsPage() {
   return (
     <div className="space-y-6">
       <nav className="flex flex-wrap items-center gap-1 text-sm font-bold text-mut" aria-label="Breadcrumb">
-        <Link to="/tasks" className="hover:text-deep">My Tasks</Link>
-        {parent && (<><Icon name="chevron" size={14} /><Link to={`/tasks/${parent.id}`} className="hover:text-deep">{parent.title}</Link></>)}
+        <Link to="/tasks" className="hover:text-deep dark:hover:text-teal">My Tasks</Link>
+        {parent && (<><Icon name="chevron" size={14} /><Link to={`/tasks/${parent.id}`} className="hover:text-deep dark:hover:text-teal">{parent.title}</Link></>)}
         <Icon name="chevron" size={14} />
         <span className="truncate text-ink">{task.title}</span>
       </nav>
@@ -60,7 +60,7 @@ export function TaskDetailsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <PriorityChip priority={task.priority} />
           <StatusChip status={task.status} />
-          {late && <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">Overdue</span>}
+          {late && <span className="rounded-full bg-rose-100 dark:bg-rose-950/60 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-300">Overdue</span>}
         </div>
         <h1 className={cx('mt-3 text-3xl font-black leading-tight sm:text-4xl', task.status === 'DONE' && 'line-through opacity-70')}>{task.title}</h1>
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -87,7 +87,7 @@ export function TaskDetailsPage() {
               <h2 className="text-xl font-black">Subtasks</h2>
               <span className="text-sm font-bold text-mut">{subs.length} step{subs.length === 1 ? '' : 's'}</span>
             </div>
-            {subs.length === 0 && <p className="mb-3 rounded-2xl bg-mint/60 p-4 text-sm text-deep">Break this task into small steps. It makes it easier to start and to plan.</p>}
+            {subs.length === 0 && <p className="mb-3 rounded-2xl bg-mint/60 p-4 text-sm text-deep dark:text-teal">Break this task into small steps. It makes it easier to start and to plan.</p>}
             <ul className="divide-y divide-line">
               {subs.map((s) => (
                 <li key={s.id} className="flex items-center gap-3 py-3">
@@ -95,7 +95,7 @@ export function TaskDetailsPage() {
                   <Link to={`/tasks/${s.id}`} className={cx('min-w-0 flex-1 truncate font-bold hover:underline', s.status === 'DONE' && 'text-mut line-through')}>{s.title}</Link>
                   <span className="hidden text-sm text-mut sm:inline">{fmtMinutes(s.estimatedMinutes)}</span>
                   <StatusChip status={s.status} />
-                  <button onClick={() => openEditor({ task: s })} aria-label={`Edit ${s.title}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-mint hover:text-deep">
+                  <button onClick={() => openEditor({ task: s })} aria-label={`Edit ${s.title}`} className="grid size-9 place-items-center rounded-full text-mut hover:bg-mint hover:text-deep dark:hover:text-teal">
                     <Icon name="edit" size={16} />
                   </button>
                 </li>
@@ -109,7 +109,7 @@ export function TaskDetailsPage() {
                 placeholder="Add a step and press Enter"
                 aria-label="New subtask"
                 maxLength={140}
-                className="w-full rounded-full border border-line bg-bg px-4 py-3 text-base outline-none focus:border-teal focus:ring-4 focus:ring-aqua"
+                className="w-full rounded-full border border-line bg-bg px-4 py-3 text-base outline-none focus:border-teal focus:ring-4 focus:ring-aqua dark:focus:ring-teal/30"
               />
               <Button onClick={() => void addSub()} loading={pendingIds.has('__new__')} aria-label="Add subtask" className="px-4">
                 <Icon name="plus" size={18} />
@@ -119,7 +119,7 @@ export function TaskDetailsPage() {
         ) : (
           <section className="rounded-[28px] bg-surface p-6">
             <h2 className="text-xl font-black">Part of</h2>
-            <Link to={`/tasks/${parent?.id}`} className="mt-2 flex items-center justify-between rounded-2xl bg-mint/60 p-4 font-bold text-deep hover:bg-mint">
+            <Link to={`/tasks/${parent?.id}`} className="mt-2 flex items-center justify-between rounded-2xl bg-mint/60 p-4 font-bold text-deep dark:text-teal hover:bg-mint">
               {parent?.title} <Icon name="chevron" size={18} />
             </Link>
           </section>
@@ -150,8 +150,8 @@ export function TaskDetailsPage() {
           <div className="flex flex-wrap gap-2">
             <Button variant="soft" className="flex-1" onClick={() => openEditor({ task })}>Edit task</Button>
             {confirm ? (
-              <div className="flex w-full items-center gap-2 rounded-full bg-rose-50 p-1 pl-4">
-                <span className="flex-1 text-sm font-bold text-rose-800">Delete{subs.length ? ' with steps' : ''}?</span>
+              <div className="flex w-full items-center gap-2 rounded-full bg-rose-50 dark:bg-rose-950/40 p-1 pl-4">
+                <span className="flex-1 text-sm font-bold text-rose-800 dark:text-rose-200">Delete{subs.length ? ' with steps' : ''}?</span>
                 <Button variant="danger" onClick={() => void onDelete()} loading={pendingIds.has(task.id)}>Yes</Button>
                 <Button variant="ghost" onClick={() => setConfirm(false)}>No</Button>
               </div>
