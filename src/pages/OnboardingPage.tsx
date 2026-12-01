@@ -6,8 +6,10 @@ import { Icon } from '../components/Icon';
 import { cx } from '../components/ui';
 
 const KEY = 'taskflow.onboarded';
+let seenInMemory = false; // fallback when storage is unavailable
 // eslint-disable-next-line react-refresh/only-export-components
 export function hasOnboarded(): boolean {
+  if (seenInMemory) return true;
   try {
     return localStorage.getItem(KEY) === '1';
   } catch {
@@ -15,6 +17,7 @@ export function hasOnboarded(): boolean {
   }
 }
 function markOnboarded() {
+  seenInMemory = true;
   try {
     localStorage.setItem(KEY, '1');
   } catch {

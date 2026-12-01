@@ -19,6 +19,11 @@ const FullPageSpinner = () => (
   </div>
 );
 
+/** Evaluated at redirect time (not when App first rendered). */
+function SignedOutRedirect() {
+  return <Navigate to={hasOnboarded() ? '/login' : '/welcome'} replace />;
+}
+
 /** Signed-in users skip the login/register pages. */
 function GuestOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
@@ -35,7 +40,7 @@ export default function App() {
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route
         element={
-          <ProtectedRoute loading={<FullPageSpinner />} fallback={<Navigate to={hasOnboarded() ? '/login' : '/welcome'} replace />}>
+          <ProtectedRoute loading={<FullPageSpinner />} fallback={<SignedOutRedirect />}>
             <TasksProvider>
               <AppLayout />
             </TasksProvider>
